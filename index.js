@@ -26,7 +26,7 @@ async function run() {
         // Get rooms collection
         const roomsCollection = db.collection('rooms');
 
-        // Add Room API
+        // add-room API
         app.post('/rooms', async (req, res) => {
             try {
                 const roomData = req.body;
@@ -41,6 +41,23 @@ async function run() {
                 res.status(500).send({
                     success: false,
                     message: 'Failed to add room'
+                });
+            }
+        });
+
+        // Get posted data to sending client side
+        app.get("/rooms", async (req, res) => {
+            try {
+                const result = await roomsCollection.find().toArray();
+                res.send({
+                    success: true,
+                    data: result
+                });
+            } catch (error) {
+                console.error("Get Rooms Error:", error);
+                res.status(500).send({
+                    success: false,
+                    message: "Failed to get rooms"
                 });
             }
         });
