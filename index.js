@@ -1,5 +1,5 @@
 const express = require('express');
-const { MongoClient } = require('mongodb');
+const { MongoClient, ObjectId } = require('mongodb');
 require('dotenv').config();
 
 const app = express();
@@ -60,6 +60,24 @@ async function run() {
                     message: "Failed to get rooms"
                 });
             }
+        });
+
+        // Get a specific item
+        app.get('/rooms/:id', async (req, res) => {
+            const id = req.params.id;
+            if (!ObjectId.isValid(id)) {
+                return res.status(400).json({ message: "Invalid ID" });
+            }
+            const result = await roomsCollection.findOne({
+                _id: new ObjectId(id)
+            });
+            if (!result) {
+                return res.status(404).json({
+                    message: "Room not found"
+                });
+            }
+
+            res.json(result);
         });
 
         app.listen(port, () => {
