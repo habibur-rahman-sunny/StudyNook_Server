@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require("cors");
 const { MongoClient, ObjectId } = require('mongodb');
 require('dotenv').config();
 
@@ -6,6 +7,7 @@ const app = express();
 const port = process.env.PORT || 5000;
 
 // Middleware
+app.use(cors());
 app.use(express.json());
 
 // MongoDB Connection
@@ -78,6 +80,20 @@ async function run() {
             }
 
             res.json(result);
+        });
+
+        // Update room data using PUT API
+        app.put("/rooms/:id", async (req, res) => {
+            const id = req.params.id;
+            const updatedRoom = req.body;
+            const result = await roomsCollection.updateOne(
+                { _id: new ObjectId(id) },
+                { $set: updatedRoom }
+            );
+            res.send({
+                success: result.modifiedCount > 0,
+                result
+            });
         });
 
         app.listen(port, () => {
