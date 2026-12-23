@@ -96,6 +96,18 @@ async function run() {
             });
         });
 
+        // Delete room data from database
+        app.delete("/rooms/:id", async (req, res) => {
+            const id = req.params.id;
+            const result = await roomsCollection.deleteOne({
+                _id: new ObjectId(id)
+            });
+            res.send({
+                success: result.deletedCount > 0,
+                result
+            });
+        });
+
         app.listen(port, () => {
             console.log(`StudyNook Server running on port ${port}`);
         });
